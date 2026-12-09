@@ -66,7 +66,7 @@ a{color:var(--teal)}
   var TROY = 31.1034768;
   var REFRESH_MS = 15 * 60 * 1000;
   var FX_MAX_AGE_MS = 6 * 60 * 60 * 1000;
-  var FX_FALLBACK = { rate: 92.674, asof: "9 Dec 2026 (cached)" };
+  var FX_FALLBACK = { rate: 92.674, asof: "cached" };
 
   function fmt(n, d){
     try { return n.toLocaleString("en-IN", {minimumFractionDigits: d, maximumFractionDigits: d}); }
@@ -98,7 +98,9 @@ a{color:var(--teal)}
     return getJSON("https://open.er-api.com/v6/latest/USD").then(function(j){
       var rate = j && j.rates && j.rates.INR;
       if (!rate) throw new Error("no INR rate");
-      var fx = { rate: rate, asof: (j.time_last_update_utc || "").replace(" +0000","").replace(/^[A-Za-z]{3}, /,""), ts: Date.now() };
+      var asof = "";
+      try { asof = istPart(new Date(j.time_last_update_utc), {day:"numeric", month:"short"}); } catch(e){ asof = "cached"; }
+      var fx = { rate: rate, asof: asof, ts: Date.now() };
       store("gs_fx", fx);
       return fx;
     }).catch(function(){
@@ -129,9 +131,14 @@ a{color:var(--teal)}
     var base = open[kind];
     var diff = cur - base;
     var pct = base ? (diff / base) * 100 : 0;
-    el.className = "chg " + (pct > 0.0005 ? "up" : (pct < -0.0005 ? "down" : "flat"));
+    if (Math.abs(pct) < 0.005) {
+      el.className = "chg flat";
+      el.textContent = "unchanged since this page was first opened today";
+      return;
+    }
+    el.className = "chg " + (pct > 0 ? "up" : "down");
     var sign = pct > 0 ? "+" : "";
-    el.textContent = "since first load today: " + sign + pct.toFixed(2) + "% (" + sign + fmt(diff, 0) + ")";
+    el.textContent = sign + pct.toFixed(2) + "% since this page was first opened today";
   }
 
   function refresh(){
@@ -153,7 +160,7 @@ a{color:var(--teal)}
 
       var spotAt = xau.updatedAt ? new Date(xau.updatedAt) : new Date();
       var ageS = Math.max(0, Math.round((Date.now() - spotAt.getTime()) / 1000));
-      setStatus("Spot as of " + istClock(spotAt) + " IST (" + ageS + "s ago) \u00b7 USD/INR " + fx.rate.toFixed(3) + " \u00b7 " + fx.asof, false);
+      setStatus("Spot as of " + istClock(spotAt) + " IST (" + ageS + "s ago) \u00b7 USD/INR " + fx.rate.toFixed(3) + " (daily rate, " + fx.asof + ")", false);
       store("gs_last", {g: gInr, s: sInr, gu: xau.price, su: xag.price, at: spotAt.getTime(), fx: fx.rate});
 
       var open = mcxOpen(new Date());
