@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gold &amp; Silver prices</title>
+<style>
+:root{--ink:#251f21;--ink2:#585254;--line:#eae9ea;--teal:#4f8f7e;--bg:#fff;--warn:#b4553f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 20px 48px}
+h1{font:400 30px/1.2 Georgia,serif;margin:8px 0}
+.sub{color:var(--ink2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:10px;padding:18px}
+.card h3{margin:0 0 2px;font:400 20px/1.3 Georgia,serif}
+.big{font:600 32px/1.15 system-ui;color:var(--teal);margin:10px 0 2px;letter-spacing:-.5px}
+.unit{color:var(--ink2);font-size:13px}
+.chg{font-size:13px;margin-top:8px}
+.up{color:#2f7d5f}.down{color:var(--warn)}.flat{color:var(--ink2)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:22px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+button{font:14px system-ui;padding:8px 14px;border:0;border-radius:8px;background:var(--teal);color:#fff;cursor:pointer}
+button[disabled]{opacity:.55;cursor:default}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:#f4efec;color:var(--ink2)}
+.note{background:#f4efec;border-radius:8px;padding:14px 16px;margin-top:28px;font-size:14px}
+footer{color:var(--ink2);font-size:13px;margin-top:24px}
+a{color:var(--teal)}
+</style></head>
+<body><main>
+<h1>Gold &amp; Silver</h1>
+<p class="sub">International spot prices, converted to rupees. Page refreshes itself every 15 minutes.</p>
+
+<div class="grid">
+  <div class="card">
+    <h3>Gold</h3><div class="unit">per 10 gram</div>
+    <div class="big" id="gold-inr">&mdash;</div>
+    <div class="unit" id="gold-usd">&mdash;</div>
+    <div class="chg flat" id="gold-chg">&nbsp;</div>
+  </div>
+  <div class="card">
+    <h3>Silver</h3><div class="unit">per 1 kg</div>
+    <div class="big" id="silver-inr">&mdash;</div>
+    <div class="unit" id="silver-usd">&mdash;</div>
+    <div class="chg flat" id="silver-chg">&nbsp;</div>
+  </div>
+</div>
+
+<div class="bar">
+  <span id="status">Loading&hellip;</span>
+  <span id="mkt" class="badge"></span>
+  <span id="next" class="sub"></span>
+  <button id="now" type="button">Refresh now</button>
+</div>
+
+<div class="note">
+  <b>This is not the MCX rate.</b> Gold and silver have no free live MCX feed, so this page takes the international spot price (XAU / XAG, US dollars per troy ounce) and converts it at the USD/INR rate. The MCX contract trades higher than this number because of import duty, GST and local premium, so use it as a trend, not as the exact MCX price.
+</div>
+
+<footer>
+  Spot: <a href="https://gold-api.com/" target="_blank" rel="noopener">gold-api.com</a> (updates every few seconds) &middot;
+  USD/INR: <a href="https://www.exchangerate-api.com/" target="_blank" rel="noopener">exchangerate-api.com</a> (daily) &middot;
+  Auto-refresh every 15 min, and again whenever the page is opened.
+</footer>
+</main>
+<script>
+(function(){
+  var TROY = 31.1034768;
+  var REFRESH_MS = 15 * 60 * 1000;
+  var FX_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+  var FX_FALLBACK = { rate: 92.674, asof: "9 Dec 2026 (cached)" };
+
+  function fmt(n, d){
+    try { return n.toLocaleString("en-IN", {minimumFractionDigits: d, maximumFractionDigits: d}); }
+    catch(e){ return n.toFixed(d); }
+  }
+  function istPart(d, opts){ return new Intl.DateTimeFormat("en-GB", Object.assign({timeZone:"Asia/Kolkata"}, opts)).format(d); }
+  function istClock(d){ return istPart(d, {hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false}); }
+  function istDay(d){ return istPart(d, {year:"numeric", month:"2-digit", day:"2-digit"}); }
+  function mcxOpen(d){
+    var wd = istPart(d, {weekday:"short"});
+    if (wd === "Sat" || wd === "Sun") return false;
+    var t = istPart(d, {hour:"2-digit", minute:"2-digit", hour12:false});
+    var p = t.split(":"); var mins = parseInt(p[0],10)*60 + parseInt(p[1],10);
+    return mins >= 9*60 && mins <= 23*60+30;
+  }
+  function store(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function load(k){ try { var s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch(e){ return null; } }
+
+  function getJSON(url){
+    return fetch(url, {cache:"no-store"}).then(function(r){
+      if (!r.ok) throw new Error(url + " -> " + r.status);
+      return r.json();
+    });
+  }
+
+  function getFx(){
+    var c = load("gs_fx");
+    if (c && c.rate && (Date.now() - c.ts) < FX_MAX_AGE_MS) return Promise.resolve(c);
+    return getJSON("https://open.er-api.com/v6/latest/USD").then(function(j){
+      var rate = j && j.rates && j.rates.INR;
+      if (!rate) throw new Error("no INR rate");
+      var fx = { rate: rate, asof: (j.time_last_update_utc || "").replace(" +0000","").replace(/^[A-Za-z]{3}, /,""), ts: Date.now() };
+      store("gs_fx", fx);
+      return fx;
+    }).catch(function(){
+      if (c && c.rate) return c;
+      return { rate: FX_FALLBACK.rate, asof: FX_FALLBACK.asof, ts: 0 };
+    });
+  }
+
+  var nextAt = 0, timer = null, tick = null;
+
+  function setStatus(txt, bad){
+    var el = document.getElementById("status");
+    el.textContent = txt;
+    el.style.color = bad ? "var(--warn)" : "";
+  }
+  function paint(kind, inrVal, usdVal, unitDigits){
+    var inrEl = document.getElementById(kind + "-inr");
+    var usdEl = document.getElementById(kind + "-usd");
+    inrEl.textContent = "\u20b9" + fmt(inrVal, unitDigits);
+    usdEl.textContent = "$" + fmt(usdVal, 2) + " / oz";
+  }
+  function paintChange(kind, cur){
+    var el = document.getElementById(kind + "-chg");
+    var key = "gs_open_" + istDay(new Date());
+    var open = load(key);
+    if (!open) { open = {}; }
+    if (!open[kind]) { open[kind] = cur; store(key, open); }
+    var base = open[kind];
+    var diff = cur - base;
+    var pct = base ? (diff / base) * 100 : 0;
+    el.className = "chg " + (pct > 0.0005 ? "up" : (pct < -0.0005 ? "down" : "flat"));
+    var sign = pct > 0 ? "+" : "";
+    el.textContent = "since first load today: " + sign + pct.toFixed(2) + "% (" + sign + fmt(diff, 0) + ")";
+  }
+
+  function refresh(){
+    var btn = document.getElementById("now");
+    btn.disabled = true;
+    setStatus("Fetching\u2026", false);
+    Promise.all([
+      getJSON("https://api.gold-api.com/price/XAU"),
+      getJSON("https://api.gold-api.com/price/XAG"),
+      getFx()
+    ]).then(function(res){
+      var xau = res[0], xag = res[1], fx = res[2];
+      var gInr = xau.price * fx.rate / TROY * 10;
+      var sInr = xag.price * fx.rate / TROY * 1000;
+      paint("gold", gInr, xau.price, 0);
+      paint("silver", sInr, xag.price, 0);
+      paintChange("gold", gInr);
+      paintChange("silver", sInr);
+
+      var spotAt = xau.updatedAt ? new Date(xau.updatedAt) : new Date();
+      var ageS = Math.max(0, Math.round((Date.now() - spotAt.getTime()) / 1000));
+      setStatus("Spot as of " + istClock(spotAt) + " IST (" + ageS + "s ago) \u00b7 USD/INR " + fx.rate.toFixed(3) + " \u00b7 " + fx.asof, false);
+      store("gs_last", {g: gInr, s: sInr, gu: xau.price, su: xag.price, at: spotAt.getTime(), fx: fx.rate});
+
+      var open = mcxOpen(new Date());
+      var mb = document.getElementById("mkt");
+      mb.textContent = open ? "MCX session open" : "MCX closed";
+      mb.style.color = open ? "var(--teal)" : "";
+    }).catch(function(err){
+      var last = load("gs_last");
+      if (last) {
+        paint("gold", last.g, last.gu, 0);
+        paint("silver", last.s, last.su, 0);
+        setStatus("Refresh failed (" + err.message + "). Showing last good price from " + istClock(new Date(last.at)) + " IST.", true);
+      } else {
+        setStatus("Could not load prices (" + err.message + "). Will retry.", true);
+      }
+    }).then(function(){
+      btn.disabled = false;
+      scheduleNext();
+    });
+  }
+
+  function scheduleNext(){
+    nextAt = Date.now() + REFRESH_MS;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(refresh, REFRESH_MS);
+    if (!tick) {
+      tick = setInterval(function(){
+        var left = Math.max(0, nextAt - Date.now());
+        var m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+        document.getElementById("next").textContent = "next refresh in " + m + "m " + (s < 10 ? "0" : "") + s + "s";
+      }, 1000);
+    }
+  }
+
+  document.getElementById("now").addEventListener("click", function(){
+    if (timer) clearTimeout(timer);
+    refresh();
+  });
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden && nextAt && Date.now() >= nextAt) refresh();
+  });
+  refresh();
+})();
+</script>
+</body></html>
