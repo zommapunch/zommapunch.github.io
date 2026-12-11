@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCX Gold &amp; Silver</title>
+<style>
+:root{--ink:#251f21;--ink2:#585254;--line:#eae9ea;--teal:#4f8f7e;--bg:#fff;--warn:#b4553f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 20px 48px}
+h1{font:400 30px/1.2 Georgia,serif;margin:8px 0}
+.sub{color:var(--ink2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:10px;padding:18px}
+.card h3{margin:0 0 2px;font:400 20px/1.3 Georgia,serif}
+.big{font:600 32px/1.15 system-ui;color:var(--teal);margin:10px 0 2px;letter-spacing:-.5px}
+.unit{color:var(--ink2);font-size:13px}
+.chg{font-size:13px;margin-top:8px}
+.up{color:#2f7d5f}.down{color:var(--warn)}.flat{color:var(--ink2)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:22px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+button{font:14px system-ui;padding:8px 14px;border:0;border-radius:8px;background:var(--teal);color:#fff;cursor:pointer}
+button[disabled]{opacity:.55;cursor:default}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:#f4efec;color:var(--ink2)}
+.note{background:#f4efec;border-radius:8px;padding:14px 16px;margin-top:28px;font-size:14px}
+.stale{border-color:var(--warn)}
+footer{color:var(--ink2);font-size:13px;margin-top:24px}
+a{color:var(--teal)}
+</style></head>
+<body><main>
+<h1>MCX Gold &amp; Silver</h1>
+<p class="sub">Last traded price on MCX futures, from MCX's own quote feed. Not live: the page reads a snapshot that a scheduled job refreshes every 15 minutes, so the number can be up to about 15 minutes old.</p>
+
+<div class="grid">
+  <div class="card">
+    <h3>Gold</h3><div class="unit">per 10 gram &middot; <span id="gold-exp">&mdash;</span></div>
+    <div class="big" id="gold-ltp">&mdash;</div>
+    <div class="chg flat" id="gold-chg">&nbsp;</div>
+    <div class="unit" id="gold-extra">&nbsp;</div>
+  </div>
+  <div class="card">
+    <h3>Silver</h3><div class="unit">per 1 kg &middot; <span id="silver-exp">&mdash;</span></div>
+    <div class="big" id="silver-ltp">&mdash;</div>
+    <div class="chg flat" id="silver-chg">&nbsp;</div>
+    <div class="unit" id="silver-extra">&nbsp;</div>
+  </div>
+</div>
+
+<div class="bar" id="bar">
+  <span id="status">Loading&hellip;</span>
+  <span id="mkt" class="badge"></span>
+  <button id="now" type="button">Reload</button>
+</div>
+
+<div class="note">
+  <b>Delayed, not live.</b> These are MCX's own last-traded prices for the nearest futures contract, read from MCX's quote feed by a job that runs every 15 minutes during market hours and publishes the result as a snapshot. The time under each card is when MCX last updated that price; the time in the bar is when the snapshot was taken. If the snapshot is old, the bar says so. For the live number open <a href="https://www.mcxindia.com/en/market-data/get-quote/FUTCOM/GOLD/" target="_blank" rel="noopener">MCX's Get Quote page</a>. Prices in rupees, no brokerage or taxes, and not advice.
+</div>
+
+<footer>
+  Source: <a href="https://www.mcxindia.com/en/market-data/get-quote/FUTCOM/GOLD/" target="_blank" rel="noopener">MCX India quote feed</a> &middot;
+  Snapshot refreshed every 15 min during MCX hours (09:00&ndash;23:30 IST, Mon&ndash;Fri) &middot;
+  Page reloads the snapshot every 5 min.
+</footer>
+</main>
+<script>
+(function(){
+  var LOAD_MS = 5 * 60 * 1000;
+  var STALE_MIN = 45;
+
+  function fmt(n){
+    try { return n.toLocaleString("en-IN", {maximumFractionDigits:0}); }
+    catch(e){ return Math.round(n).toString(); }
+  }
+  function istPart(d, opts){ return new Intl.DateTimeFormat("en-GB", Object.assign({timeZone:"Asia/Kolkata"}, opts)).format(d); }
+  function istStamp(d){ return istPart(d,{day:"numeric",month:"short"}) + ", " + istPart(d,{hour:"2-digit",minute:"2-digit",hour12:false}) + " IST"; }
+  function minsAgo(ms){ return Math.max(0, Math.round((Date.now() - ms)/60000)); }
+  function mcxOpen(d){
+    var wd = istPart(d,{weekday:"short"});
+    if (wd === "Sat" || wd === "Sun") return false;
+    var t = istPart(d,{hour:"2-digit",minute:"2-digit",hour12:false}).split(":");
+    var mins = parseInt(t[0],10)*60 + parseInt(t[1],10);
+    return mins >= 9*60 && mins <= 23*60+30;
+  }
+  function setStatus(txt, bad, warn){
+    var el = document.getElementById("status");
+    el.textContent = txt;
+    el.style.color = bad ? "var(--warn)" : "";
+    document.getElementById("bar").className = warn ? "bar stale" : "bar";
+  }
+  function paint(kind, q){
+    document.getElementById(kind + "-exp").textContent = q.expiry + " contract";
+    document.getElementById(kind + "-ltp").textContent = "\u20b9" + fmt(q.ltp);
+    var chg = document.getElementById(kind + "-chg");
+    if (typeof q.change === "number" && typeof q.prev_close === "number" && q.prev_close) {
+      var dir = q.change > 0 ? "up" : (q.change < 0 ? "down" : "flat");
+      var sign = q.change > 0 ? "+" : (q.change < 0 ? "\u2212" : "");
+      chg.className = "chg " + dir;
+      chg.textContent = sign + fmt(Math.abs(q.change)) + " (" + sign + Math.abs(q.change_pct).toFixed(2) + "%) vs previous close";
+    } else {
+      chg.className = "chg flat";
+      chg.textContent = "change not available";
+    }
+    var bits = [];
+    if (q.as_of) bits.push("MCX price as of " + istStamp(new Date(q.as_of)));
+    if (typeof q.open_interest === "number") bits.push("OI " + fmt(q.open_interest) + " lots");
+    if (typeof q.volume === "number") bits.push("volume " + fmt(q.volume) + " lots");
+    document.getElementById(kind + "-extra").textContent = bits.join(" \u00b7 ");
+  }
+
+  function load(){
+    var btn = document.getElementById("now");
+    btn.disabled = true;
+    setStatus("Loading\u2026", false, false);
+    fetch("mcx.json?v=" + Date.now(), {cache:"no-store"}).then(function(r){
+      if (!r.ok) throw new Error("mcx.json -> " + r.status);
+      return r.json();
+    }).then(function(j){
+      var quotes = j.quotes || [];
+      var gold = null, silver = null;
+      for (var i = 0; i < quotes.length; i++){
+        if (quotes[i].symbol === "GOLD") gold = quotes[i];
+        if (quotes[i].symbol === "SILVER") silver = quotes[i];
+      }
+      if (!gold && !silver) throw new Error("snapshot has no gold or silver quote");
+      if (gold) paint("gold", gold);
+      if (silver) paint("silver", silver);
+
+      var fetched = j.fetched_at ? new Date(j.fetched_at) : null;
+      var age = fetched ? minsAgo(fetched.getTime()) : null;
+      var open = mcxOpen(new Date());
+      var mb = document.getElementById("mkt");
+      mb.textContent = open ? "MCX session open" : "MCX closed";
+      mb.style.color = open ? "var(--teal)" : "";
+
+      if (!fetched) {
+        setStatus("Snapshot has no timestamp. Treat the prices as of unknown age.", true, true);
+      } else if (age > STALE_MIN) {
+        var hrs = Math.floor(age/60);
+        var agoTxt = hrs >= 1 ? hrs + "h " + (age % 60) + "m" : age + "m";
+        setStatus("Snapshot is " + agoTxt + " old (taken " + istStamp(fetched) + "). The refresh job may not be running \u2014 check MCX for the current price.", true, true);
+      } else {
+        setStatus("Snapshot taken " + istStamp(fetched) + " (" + age + "m ago) \u00b7 delayed, not live", false, false);
+      }
+    }).catch(function(err){
+      setStatus("Could not load the snapshot (" + err.message + "). No price shown rather than a guess.", true, true);
+    }).then(function(){
+      btn.disabled = false;
+      setTimeout(load, LOAD_MS);
+    });
+  }
+
+  document.getElementById("now").addEventListener("click", load);
+  load();
+})();
+</script>
+</body></html>
