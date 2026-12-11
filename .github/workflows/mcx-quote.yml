@@ -1,7 +1,10 @@
 name: MCX quote snapshot
 
-# Refreshes mcx.json (the delayed MCX gold/silver snapshot that mcx.html reads)
-# every 15 minutes while MCX is open. MCX quotes gold per 10 g and silver per kg.
+# Refreshes mcx.json (the delayed MCX gold/silver snapshot that mcx.html reads).
+# GitHub's cron scheduler has not been firing this repo's schedule, so each run
+# also keeps itself alive: it refreshes every 15 minutes for up to 5h45m inside
+# one job (public repo, so runner minutes are free). One start therefore covers
+# a full MCX session even if the next scheduled slot is missed.
 
 on:
   schedule:
@@ -18,6 +21,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
 
@@ -28,17 +32,22 @@ jobs:
       - name: Install fetcher dependencies
         run: pip install --quiet curl_cffi
 
-      - name: Fetch MCX quotes
-        run: python tools/mcx_fetch.py --out mcx.json
-
-      - name: Commit the snapshot if the quote moved
+      - name: Refresh every 15 minutes
         run: |
-          if git diff --quiet -- mcx.json; then
-            echo "No change in mcx.json"
-            exit 0
-          fi
           git config user.name "mcx-quote-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add mcx.json
-          git commit -m "MCX quote snapshot $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          git push
+          deadline=$((SECONDS + 345 * 60))
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            if python tools/mcx_fetch.py --out mcx.json; then
+              if ! git diff --quiet -- mcx.json; then
+                git add mcx.json
+                git commit -q -m "MCX quote snapshot $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+                git push -q origin HEAD:main || echo "push failed, will retry next cycle"
+              else
+                echo "no change"
+              fi
+            else
+              echo "fetch failed, retrying next cycle"
+            fi
+            sleep 900
+          done
