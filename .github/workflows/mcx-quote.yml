@@ -5,7 +5,7 @@ name: MCX quote snapshot
 
 on:
   schedule:
-    - cron: "*/15 3-18 * * 1-5"
+    - cron: "3,18,33,48 3-18 * * 1-5"
   workflow_dispatch:
 
 permissions:
