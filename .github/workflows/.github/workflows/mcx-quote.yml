@@ -1,0 +1,44 @@
+name: MCX quote snapshot
+
+# Refreshes mcx.json (the delayed MCX gold/silver snapshot that mcx.html reads)
+# every 15 minutes while MCX is open. MCX quotes gold per 10 g and silver per kg.
+
+on:
+  schedule:
+    - cron: "*/15 3-18 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mcx-quote
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install fetcher dependencies
+        run: pip install --quiet curl_cffi
+
+      - name: Fetch MCX quotes
+        run: python tools/mcx_fetch.py --out mcx.json
+
+      - name: Commit the snapshot if the quote moved
+        run: |
+          if git diff --quiet -- mcx.json; then
+            echo "No change in mcx.json"
+            exit 0
+          fi
+          git config user.name "mcx-quote-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add mcx.json
+          git commit -m "MCX quote snapshot $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push
