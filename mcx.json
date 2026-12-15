@@ -1,7 +1,7 @@
 {
   "source": "MCX India quote feed",
   "source_url": "https://www.mcxindia.com/en/market-data/get-quote/FUTCOM/GOLD/",
-  "fetched_at": "2026-12-15T23:22:25+05:30",
+  "fetched_at": "2026-12-15T23:37:28+05:30",
   "days": {
     "GOLD": {
       "2026-12-11": {
@@ -9,7 +9,7 @@
         "low": 125200.0
       },
       "2026-12-15": {
-        "high": 126950.0,
+        "high": 127278.0,
         "low": 125717.0
       }
     },
@@ -19,7 +19,7 @@
         "low": 150749.0
       },
       "2026-12-15": {
-        "high": 152063.0,
+        "high": 152360.0,
         "low": 149209.0
       }
     }
@@ -29,18 +29,18 @@
       "symbol": "GOLD",
       "name": "Gold",
       "expiry": "05-Feb-2027",
-      "ltp": 126682.0,
+      "ltp": 127081.0,
       "prev_close": 125647.0,
-      "change": 1035.0,
-      "change_pct": 0.82,
+      "change": 1434.0,
+      "change_pct": 1.14,
       "unit": "per 10 g",
       "quote_unit": "10 GRMS",
       "open": 126420.0,
-      "high": 126950.0,
+      "high": 127278.0,
       "low": 125717.0,
-      "volume": 6713,
-      "open_interest": 12897,
-      "as_of": "2026-12-15T23:20:00+05:30",
+      "volume": 7020,
+      "open_interest": 12890,
+      "as_of": "2026-12-15T23:34:00+05:30",
       "pdh": 128500.0,
       "pdl": 125200.0,
       "pd_date": "2026-12-11"
@@ -49,18 +49,18 @@
       "symbol": "SILVER",
       "name": "Silver",
       "expiry": "05-Mar-2027",
-      "ltp": 151356.0,
+      "ltp": 152211.0,
       "prev_close": 148409.0,
-      "change": 2947.0,
-      "change_pct": 1.99,
+      "change": 3802.0,
+      "change_pct": 2.56,
       "unit": "per 1 kg",
       "quote_unit": "1 KGS",
       "open": 150001.0,
-      "high": 152063.0,
+      "high": 152360.0,
       "low": 149209.0,
-      "volume": 9721,
-      "open_interest": 18625,
-      "as_of": "2026-12-15T23:18:59.997000+05:30",
+      "volume": 10118,
+      "open_interest": 18628,
+      "as_of": "2026-12-15T23:35:00+05:30",
       "pdh": 156156.0,
       "pdl": 150749.0,
       "pd_date": "2026-12-11"
