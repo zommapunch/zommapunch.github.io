@@ -1,7 +1,7 @@
 {
   "source": "MCX India quote feed",
   "source_url": "https://www.mcxindia.com/en/market-data/get-quote/FUTCOM/GOLD/",
-  "fetched_at": "2026-12-16T11:20:12+05:30",
+  "fetched_at": "2026-12-16T11:35:16+05:30",
   "days": {
     "GOLD": {
       "2026-12-11": {
@@ -14,7 +14,7 @@
       },
       "2026-12-16": {
         "high": 126493.0,
-        "low": 125917.0
+        "low": 125850.0
       }
     },
     "SILVER": {
@@ -37,18 +37,18 @@
       "symbol": "GOLD",
       "name": "Gold",
       "expiry": "05-Feb-2027",
-      "ltp": 125948.0,
+      "ltp": 125894.0,
       "prev_close": 127155.0,
-      "change": -1207.0,
-      "change_pct": -0.95,
+      "change": -1261.0,
+      "change_pct": -0.99,
       "unit": "per 10 g",
       "quote_unit": "10 GRMS",
       "open": 126033.0,
       "high": 126493.0,
-      "low": 125917.0,
-      "volume": 1147,
+      "low": 125850.0,
+      "volume": 1317,
       "open_interest": 13028,
-      "as_of": "2026-12-16T11:17:00+05:30",
+      "as_of": "2026-12-16T11:33:00+05:30",
       "pdh": 127339.0,
       "pdl": 125717.0,
       "pd_date": "2026-12-15"
@@ -57,18 +57,18 @@
       "symbol": "SILVER",
       "name": "Silver",
       "expiry": "05-Mar-2027",
-      "ltp": 149586.0,
+      "ltp": 149424.0,
       "prev_close": 152182.0,
-      "change": -2596.0,
-      "change_pct": -1.71,
+      "change": -2758.0,
+      "change_pct": -1.81,
       "unit": "per 1 kg",
       "quote_unit": "1 KGS",
       "open": 150084.0,
       "high": 150828.0,
       "low": 148922.0,
-      "volume": 1867,
-      "open_interest": 18450,
-      "as_of": "2026-12-16T11:18:00+05:30",
+      "volume": 2322,
+      "open_interest": 18540,
+      "as_of": "2026-12-16T11:33:00+05:30",
       "pdh": 152900.0,
       "pdl": 149209.0,
       "pd_date": "2026-12-15"
