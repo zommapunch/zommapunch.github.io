@@ -1,7 +1,7 @@
 {
   "source": "MCX India quote feed",
   "source_url": "https://www.mcxindia.com/en/market-data/get-quote/FUTCOM/GOLD/",
-  "fetched_at": "2026-12-16T09:49:52+05:30",
+  "fetched_at": "2026-12-16T10:04:55+05:30",
   "days": {
     "GOLD": {
       "2026-12-11": {
@@ -13,7 +13,7 @@
         "low": 125717.0
       },
       "2026-12-16": {
-        "high": 126475.0,
+        "high": 126493.0,
         "low": 126006.0
       }
     },
@@ -27,7 +27,7 @@
         "low": 149209.0
       },
       "2026-12-16": {
-        "high": 150815.0,
+        "high": 150828.0,
         "low": 148922.0
       }
     }
@@ -37,18 +37,18 @@
       "symbol": "GOLD",
       "name": "Gold",
       "expiry": "05-Feb-2027",
-      "ltp": 126432.0,
+      "ltp": 126357.0,
       "prev_close": 127155.0,
-      "change": -723.0,
-      "change_pct": -0.57,
+      "change": -798.0,
+      "change_pct": -0.63,
       "unit": "per 10 g",
       "quote_unit": "10 GRMS",
       "open": 126033.0,
-      "high": 126475.0,
+      "high": 126493.0,
       "low": 126006.0,
-      "volume": 535,
-      "open_interest": 12966,
-      "as_of": "2026-12-16T09:47:00+05:30",
+      "volume": 569,
+      "open_interest": 12957,
+      "as_of": "2026-12-16T10:02:00+05:30",
       "pdh": 127339.0,
       "pdl": 125717.0,
       "pd_date": "2026-12-15"
@@ -57,18 +57,18 @@
       "symbol": "SILVER",
       "name": "Silver",
       "expiry": "05-Mar-2027",
-      "ltp": 150603.0,
+      "ltp": 150624.0,
       "prev_close": 152182.0,
-      "change": -1579.0,
-      "change_pct": -1.04,
+      "change": -1558.0,
+      "change_pct": -1.02,
       "unit": "per 1 kg",
       "quote_unit": "1 KGS",
       "open": 150084.0,
-      "high": 150815.0,
+      "high": 150828.0,
       "low": 148922.0,
-      "volume": 835,
-      "open_interest": 18558,
-      "as_of": "2026-12-16T09:47:00+05:30",
+      "volume": 933,
+      "open_interest": 18570,
+      "as_of": "2026-12-16T10:02:00+05:30",
       "pdh": 152900.0,
       "pdl": 149209.0,
       "pd_date": "2026-12-15"
