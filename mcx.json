@@ -1,7 +1,7 @@
 {
   "source": "MCX India quote feed",
   "source_url": "https://www.mcxindia.com/en/market-data/get-quote/FUTCOM/GOLD/",
-  "fetched_at": "2026-12-16T09:19:45+05:30",
+  "fetched_at": "2026-12-16T09:34:49+05:30",
   "days": {
     "GOLD": {
       "2026-12-11": {
@@ -13,7 +13,7 @@
         "low": 125717.0
       },
       "2026-12-16": {
-        "high": 126277.0,
+        "high": 126475.0,
         "low": 126006.0
       }
     },
@@ -27,7 +27,7 @@
         "low": 149209.0
       },
       "2026-12-16": {
-        "high": 150473.0,
+        "high": 150815.0,
         "low": 148922.0
       }
     }
@@ -37,18 +37,18 @@
       "symbol": "GOLD",
       "name": "Gold",
       "expiry": "05-Feb-2027",
-      "ltp": 126225.0,
+      "ltp": 126233.0,
       "prev_close": 127155.0,
-      "change": -930.0,
+      "change": -922.0,
       "change_pct": -0.73,
       "unit": "per 10 g",
       "quote_unit": "10 GRMS",
       "open": 126033.0,
-      "high": 126277.0,
+      "high": 126475.0,
       "low": 126006.0,
-      "volume": 356,
-      "open_interest": 12907,
-      "as_of": "2026-12-16T09:16:59.997000+05:30",
+      "volume": 502,
+      "open_interest": 12954,
+      "as_of": "2026-12-16T09:32:00+05:30",
       "pdh": 127339.0,
       "pdl": 125717.0,
       "pd_date": "2026-12-15"
@@ -57,18 +57,18 @@
       "symbol": "SILVER",
       "name": "Silver",
       "expiry": "05-Mar-2027",
-      "ltp": 150280.0,
+      "ltp": 150516.0,
       "prev_close": 152182.0,
-      "change": -1902.0,
-      "change_pct": -1.25,
+      "change": -1666.0,
+      "change_pct": -1.09,
       "unit": "per 1 kg",
       "quote_unit": "1 KGS",
       "open": 150084.0,
-      "high": 150473.0,
+      "high": 150815.0,
       "low": 148922.0,
-      "volume": 532,
-      "open_interest": 18567,
-      "as_of": "2026-12-16T09:16:59.997000+05:30",
+      "volume": 701,
+      "open_interest": 18604,
+      "as_of": "2026-12-16T09:32:00+05:30",
       "pdh": 152900.0,
       "pdl": 149209.0,
       "pd_date": "2026-12-15"
