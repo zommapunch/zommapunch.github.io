@@ -1,7 +1,7 @@
 {
   "source": "MCX India quote feed",
   "source_url": "https://www.mcxindia.com/en/market-data/get-quote/FUTCOM/GOLD/",
-  "fetched_at": "2026-12-17T07:02:53+05:30",
+  "fetched_at": "2026-12-17T07:17:56+05:30",
   "days": {
     "GOLD": {
       "2026-12-16": {
