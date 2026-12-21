@@ -24,8 +24,25 @@ button[disabled]{opacity:.55;cursor:default}
 .note{background:#f4efec;border-radius:8px;padding:14px 16px;margin-top:28px;font-size:14px}
 footer{color:var(--ink2);font-size:13px;margin-top:24px}
 a{color:var(--teal)}
+#gate{max-width:360px;margin:20vh auto;padding:0 20px}
+#gate h1{font:400 27px/1.2 Georgia,serif;margin:0 0 6px}
+#gate input{font:20px system-ui;padding:10px;width:58%;letter-spacing:4px;border:1px solid var(--line);border-radius:8px}
+#gate button{font:16px system-ui;padding:11px 18px;margin-left:8px;border:0;border-radius:8px;background:var(--teal);color:#fff}
+#gm{margin-top:10px;min-height:1.5em;color:var(--ink2);font-size:14px}
+.nav{font-size:13px;margin:0 0 10px}
+.nav a{color:var(--teal);text-decoration:none}
+.nav a:hover{text-decoration:underline}
 </style></head>
-<body><main>
+<body>
+<div id="gate"><form id="gf">
+<h1>Gold &amp; Silver</h1>
+<p class="sub">Enter PIN</p>
+<input id="pin" type="password" inputmode="numeric" autocomplete="off" autofocus aria-label="PIN">
+<button type="submit">Open</button>
+<div id="gm" role="status" aria-live="polite"></div>
+</form></div>
+<main id="app" hidden>
+<p class="nav"><a href="https://zommapunch.github.io/zommaedge/">zommaedge</a> · <a href="https://zommapunch.github.io/mcx.html">MCX</a> · <a href="https://zommapunch.github.io/gold.html">Gold</a></p>
 <h1>Gold &amp; Silver</h1>
 <p class="sub">International spot prices, converted to rupees. Page refreshes itself every 15 minutes.</p>
 
@@ -203,6 +220,49 @@ a{color:var(--teal)}
     if (!document.hidden && nextAt && Date.now() >= nextAt) refresh();
   });
   refresh();
+})();
+</script>
+<script>
+/* PIN gate. Verifies the PIN against the dashboard's own encrypted data.js, so
+   every page shares one PIN and one source of truth; nothing opens without it. */
+(function(){
+"use strict";
+var SRC="https://zommapunch.github.io/zommaedge/data.js";
+var ITERATIONS=600000;
+var encoder=new TextEncoder();
+var gate=document.getElementById("gate"),app=document.getElementById("app"),form=document.getElementById("gf"),pinInput=document.getElementById("pin"),msg=document.getElementById("gm");
+function b64(s){var bin=atob(s);var out=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out}
+function show(m){msg.textContent=m||""}
+function open(){gate.hidden=true;app.hidden=false}
+async function envelope(){
+ var r=await fetch(SRC+"?v="+Date.now(),{cache:"no-store"});
+ if(!r.ok)throw new Error("gate "+r.status);
+ var txt=await r.text();
+ var i=txt.indexOf("{"),j=txt.lastIndexOf("}");
+ if(i<0||j<i)throw new Error("gate data");
+ var env=JSON.parse(txt.slice(i,j+1));
+ if(!env||env.version!==1||env.kind!=="data"||env.file!=="data.js"||env.kdf!=="PBKDF2-SHA256"||env.cipher!=="AES-256-GCM"||env.iterations!==ITERATIONS)throw new Error("gate format");
+ return env;
+}
+async function tryOpen(pin,remember){
+ try{
+  var env=await envelope();
+  var raw=await crypto.subtle.importKey("raw",encoder.encode(pin),"PBKDF2",false,["deriveKey"]);
+  var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(env.salt_b64),iterations:env.iterations,hash:"SHA-256"},raw,{name:"AES-GCM",length:256},false,["decrypt"]);
+  var plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(env.iv_b64),additionalData:encoder.encode("gex:v1:data.js"),tagLength:128},key,b64(env.ciphertext_b64));
+  var data=JSON.parse(new TextDecoder().decode(plain));
+  if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("bad data");
+  if(remember)sessionStorage.setItem("gex_pin_v1",pin);
+  open();return true;
+ }catch(e){
+  sessionStorage.removeItem("gex_pin_v1");
+  show("Wrong PIN, or the dashboard data could not be checked. Try again.");
+  pinInput.value="";return false;
+ }
+}
+form.addEventListener("submit",function(e){e.preventDefault();show("Checking…");tryOpen(pinInput.value,true)});
+var saved=sessionStorage.getItem("gex_pin_v1");
+if(saved){show("Unlocking…");tryOpen(saved,false)}else{show("Enter your PIN to open this page.")}
 })();
 </script>
 </body></html>
