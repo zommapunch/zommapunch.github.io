@@ -1,7 +1,7 @@
 {
   "source": "MCX India quote feed",
   "source_url": "https://www.mcxindia.com/en/market-data/get-quote/FUTCOM/GOLD/",
-  "fetched_at": "2026-12-24T00:36:10+05:30",
+  "fetched_at": "2026-12-24T00:51:13+05:30",
   "days": {
     "GOLD": {
       "2026-12-23": {
@@ -31,7 +31,7 @@
       "high": 124721.0,
       "low": 123226.0,
       "volume": 6763,
-      "open_interest": 13544,
+      "open_interest": 13381,
       "as_of": "2026-12-23T23:57:37.440000+05:30",
       "pdh": 124721.0,
       "pdl": 123226.0,
@@ -51,7 +51,7 @@
       "high": 147950.0,
       "low": 144550.0,
       "volume": 9712,
-      "open_interest": 19252,
+      "open_interest": 19058,
       "as_of": "2026-12-23T23:57:37.440000+05:30",
       "pdh": 147950.0,
       "pdl": 144550.0,
