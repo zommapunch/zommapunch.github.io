@@ -1,18 +1,26 @@
 {
   "source": "MCX India quote feed",
   "source_url": "https://www.mcxindia.com/en/market-data/get-quote/FUTCOM/GOLD/",
-  "fetched_at": "2026-12-23T09:01:31+05:30",
+  "fetched_at": "2026-12-23T09:16:35+05:30",
   "days": {
     "GOLD": {
       "2026-12-22": {
         "high": 124946.0,
         "low": 123344.0
+      },
+      "2026-12-23": {
+        "high": 124721.0,
+        "low": 124152.0
       }
     },
     "SILVER": {
       "2026-12-22": {
         "high": 148792.0,
         "low": 145156.0
+      },
+      "2026-12-23": {
+        "high": 146867.0,
+        "low": 146414.0
       }
     }
   },
@@ -21,18 +29,18 @@
       "symbol": "GOLD",
       "name": "Gold",
       "expiry": "05-Feb-2027",
-      "ltp": 123970.0,
+      "ltp": 124269.0,
       "prev_close": 123942.0,
-      "change": 28.0,
-      "change_pct": 0.02,
+      "change": 327.0,
+      "change_pct": 0.26,
       "unit": "per 10 g",
       "quote_unit": "10 GRMS",
-      "open": 124809.0,
-      "high": 124946.0,
-      "low": 123344.0,
-      "volume": 7550,
-      "open_interest": 13256,
-      "as_of": "2026-12-22T23:59:52.940000+05:30",
+      "open": 124356.0,
+      "high": 124721.0,
+      "low": 124152.0,
+      "volume": 326,
+      "open_interest": 13213,
+      "as_of": "2026-12-23T09:14:00+05:30",
       "pdh": 124946.0,
       "pdl": 123344.0,
       "pd_date": "2026-12-22"
@@ -41,18 +49,18 @@
       "symbol": "SILVER",
       "name": "Silver",
       "expiry": "05-Mar-2027",
-      "ltp": 146538.0,
-      "prev_close": 148818.0,
-      "change": -2280.0,
-      "change_pct": -1.53,
+      "ltp": 146672.0,
+      "prev_close": 146260.0,
+      "change": 412.0,
+      "change_pct": 0.28,
       "unit": "per 1 kg",
       "quote_unit": "1 KGS",
-      "open": 148618.0,
-      "high": 148792.0,
-      "low": 145156.0,
-      "volume": 10448,
-      "open_interest": 19436,
-      "as_of": "2026-12-22T23:59:52.940000+05:30",
+      "open": 146651.0,
+      "high": 146867.0,
+      "low": 146414.0,
+      "volume": 272,
+      "open_interest": 19418,
+      "as_of": "2026-12-23T09:14:00+05:30",
       "pdh": 148792.0,
       "pdl": 145156.0,
       "pd_date": "2026-12-22"
