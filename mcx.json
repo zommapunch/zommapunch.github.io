@@ -1,18 +1,26 @@
 {
   "source": "MCX India quote feed",
   "source_url": "https://www.mcxindia.com/en/market-data/get-quote/FUTCOM/GOLD/",
-  "fetched_at": "2026-12-24T08:53:23+05:30",
+  "fetched_at": "2026-12-24T09:08:26+05:30",
   "days": {
     "GOLD": {
       "2026-12-23": {
         "high": 124721.0,
         "low": 123226.0
+      },
+      "2026-12-24": {
+        "high": 125210.0,
+        "low": 124980.0
       }
     },
     "SILVER": {
       "2026-12-23": {
         "high": 147950.0,
         "low": 144550.0
+      },
+      "2026-12-24": {
+        "high": 149439.0,
+        "low": 148850.0
       }
     }
   },
@@ -21,18 +29,18 @@
       "symbol": "GOLD",
       "name": "Gold",
       "expiry": "05-Feb-2027",
-      "ltp": 124305.0,
-      "prev_close": 123942.0,
-      "change": 363.0,
-      "change_pct": 0.29,
+      "ltp": 125162.0,
+      "prev_close": 124272.0,
+      "change": 890.0,
+      "change_pct": 0.72,
       "unit": "per 10 g",
       "quote_unit": "10 GRMS",
-      "open": 124356.0,
-      "high": 124721.0,
-      "low": 123226.0,
-      "volume": 6763,
-      "open_interest": 13381,
-      "as_of": "2026-12-23T23:57:37.440000+05:30",
+      "open": 125061.0,
+      "high": 125210.0,
+      "low": 124980.0,
+      "volume": 284,
+      "open_interest": 13280,
+      "as_of": "2026-12-24T09:06:00+05:30",
       "pdh": 124721.0,
       "pdl": 123226.0,
       "pd_date": "2026-12-23"
@@ -41,18 +49,18 @@
       "symbol": "SILVER",
       "name": "Silver",
       "expiry": "05-Mar-2027",
-      "ltp": 147795.0,
-      "prev_close": 146260.0,
-      "change": 1535.0,
-      "change_pct": 1.05,
+      "ltp": 149027.0,
+      "prev_close": 147671.0,
+      "change": 1356.0,
+      "change_pct": 0.92,
       "unit": "per 1 kg",
       "quote_unit": "1 KGS",
-      "open": 146651.0,
-      "high": 147950.0,
-      "low": 144550.0,
-      "volume": 9712,
-      "open_interest": 19058,
-      "as_of": "2026-12-23T23:57:37.440000+05:30",
+      "open": 149094.0,
+      "high": 149439.0,
+      "low": 148850.0,
+      "volume": 361,
+      "open_interest": 18938,
+      "as_of": "2026-12-24T09:06:00+05:30",
       "pdh": 147950.0,
       "pdl": 144550.0,
       "pd_date": "2026-12-23"
