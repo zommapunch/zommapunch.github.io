@@ -4,73 +4,21 @@
 <meta name="robots" content="noindex,nofollow">
 <title>zommapunch</title>
 <style>
-:root{--ink:#251f21;--ink2:#585254;--line:#eae9ea;--teal:#4f8f7e;--bg:#fff}
+:root{--ink:#251f21;--ink2:#585254;--teal:#4f8f7e;--bg:#fff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 main{max-width:640px;margin:0 auto;padding:64px 20px}
 h1{font:400 36px/1.2 Georgia,serif;margin:0 0 24px}
+p{margin:0 0 14px}
 a{color:var(--teal);font-weight:600}
 .nav{font-size:13px;font-weight:400;color:var(--ink2);margin-top:28px}
 .nav a{font-weight:400;text-decoration:none}
 .nav a:hover{text-decoration:underline}
-#gate{max-width:360px;margin:20vh auto;padding:0 20px}
-#gate h1{font:400 27px/1.2 Georgia,serif;margin:0 0 6px}
-#gate input{font:20px system-ui;padding:10px;width:58%;letter-spacing:4px;border:1px solid var(--line);border-radius:8px}
-#gate button{font:16px system-ui;padding:11px 18px;margin-left:8px;border:0;border-radius:8px;background:var(--teal);color:#fff}
-#gm{margin-top:10px;min-height:1.5em;color:var(--ink2);font-size:14px}
-</style></head><body>
-<div id="gate"><form id="gf">
+</style></head>
+<body>
+<main>
 <h1>zommapunch</h1>
-<p>Enter PIN</p>
-<input id="pin" type="password" inputmode="numeric" autocomplete="off" autofocus aria-label="PIN">
-<button type="submit">Open</button>
-<div id="gm" role="status" aria-live="polite"></div>
-</form></div>
-<main id="app" hidden>
-<h1>zommapunch</h1>
+<p>The dashboard is at <a href="https://zommaedge.pages.dev/">zommaedge.pages.dev</a>. It asks for a PIN.</p>
 <p class="nav"><a href="https://zommapunch.github.io/mcx.html">MCX</a></p>
 </main>
-<script>
-/* PIN gate. Verifies the PIN against the dashboard's own encrypted data.js, so
-   every page shares one PIN and one source of truth; nothing opens without it. */
-(function(){
-"use strict";
-var SRC="https://zommapunch.github.io/zommaedge/data.js";
-var ITERATIONS=600000;
-var encoder=new TextEncoder();
-var gate=document.getElementById("gate"),app=document.getElementById("app"),form=document.getElementById("gf"),pinInput=document.getElementById("pin"),msg=document.getElementById("gm");
-function b64(s){var bin=atob(s);var out=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out}
-function show(m){msg.textContent=m||""}
-function open(){gate.hidden=true;app.hidden=false}
-async function envelope(){
- var r=await fetch(SRC+"?v="+Date.now(),{cache:"no-store"});
- if(!r.ok)throw new Error("gate "+r.status);
- var txt=await r.text();
- var i=txt.indexOf("{"),j=txt.lastIndexOf("}");
- if(i<0||j<i)throw new Error("gate data");
- var env=JSON.parse(txt.slice(i,j+1));
- if(!env||env.version!==1||env.kind!=="data"||env.file!=="data.js"||env.kdf!=="PBKDF2-SHA256"||env.cipher!=="AES-256-GCM"||env.iterations!==ITERATIONS)throw new Error("gate format");
- return env;
-}
-async function tryOpen(pin,remember){
- try{
-  var env=await envelope();
-  var raw=await crypto.subtle.importKey("raw",encoder.encode(pin),"PBKDF2",false,["deriveKey"]);
-  var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(env.salt_b64),iterations:env.iterations,hash:"SHA-256"},raw,{name:"AES-GCM",length:256},false,["decrypt"]);
-  var plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(env.iv_b64),additionalData:encoder.encode("gex:v1:data.js"),tagLength:128},key,b64(env.ciphertext_b64));
-  var data=JSON.parse(new TextDecoder().decode(plain));
-  if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("bad data");
-  if(remember)sessionStorage.setItem("gex_pin_v1",pin);
-  open();return true;
- }catch(e){
-  sessionStorage.removeItem("gex_pin_v1");
-  show("Wrong PIN, or the dashboard data could not be checked. Try again.");
-  pinInput.value="";return false;
- }
-}
-form.addEventListener("submit",function(e){e.preventDefault();show("Checking…");tryOpen(pinInput.value,true)});
-var saved=sessionStorage.getItem("gex_pin_v1");
-if(saved){show("Unlocking…");tryOpen(saved,false)}else{show("Enter your PIN to open this page.")}
-})();
-</script>
 </body></html>
