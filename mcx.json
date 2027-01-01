@@ -1,18 +1,18 @@
 {
   "source": "MCX India quote feed",
   "source_url": "https://www.mcxindia.com/en/market-data/get-quote/FUTCOM/GOLD/",
-  "fetched_at": "2027-01-01T04:56:21+05:30",
+  "fetched_at": "2027-01-01T16:06:19+05:30",
   "days": {
     "GOLD": {
       "2027-01-01": {
-        "high": 124642.0,
-        "low": 123204.0
+        "high": 124470.0,
+        "low": 123951.0
       }
     },
     "SILVER": {
       "2027-01-01": {
-        "high": 152083.0,
-        "low": 148160.0
+        "high": 150556.0,
+        "low": 150051.0
       }
     }
   },
@@ -21,18 +21,19 @@
       "symbol": "GOLD",
       "name": "Gold",
       "expiry": "05-Feb-2027",
-      "ltp": 124440.0,
+      "ltp": 124374.0,
       "prev_close": 124221.0,
-      "change": 219.0,
-      "change_pct": 0.18,
+      "change": 153.0,
+      "change_pct": 0.12,
       "unit": "per 10 g",
       "quote_unit": "10 GRMS",
-      "open": 124099.0,
-      "high": 124642.0,
-      "low": 123204.0,
-      "volume": 11748,
-      "open_interest": 12384,
-      "as_of": "2027-01-01T00:01:08.447000+05:30",
+      "open": 124299.0,
+      "high": 124470.0,
+      "low": 123951.0,
+      "volume": 1280,
+      "open_interest": 12303,
+      "as_of": "2027-01-01T16:04:00+05:30",
+      "src": "mcx india",
       "pdh": null,
       "pdl": null,
       "pd_date": null
@@ -41,18 +42,19 @@
       "symbol": "SILVER",
       "name": "Silver",
       "expiry": "05-Mar-2027",
-      "ltp": 150200.0,
-      "prev_close": 145283.0,
-      "change": 4917.0,
-      "change_pct": 3.38,
+      "ltp": 150297.0,
+      "prev_close": 150220.0,
+      "change": 77.0,
+      "change_pct": 0.05,
       "unit": "per 1 kg",
       "quote_unit": "1 KGS",
-      "open": 148810.0,
-      "high": 152083.0,
-      "low": 148160.0,
-      "volume": 14591,
-      "open_interest": 17613,
-      "as_of": "2027-01-01T00:01:08.447000+05:30",
+      "open": 150222.0,
+      "high": 150556.0,
+      "low": 150051.0,
+      "volume": 870,
+      "open_interest": 17583,
+      "as_of": "2027-01-01T16:04:00+05:30",
+      "src": "mcx india",
       "pdh": null,
       "pdl": null,
       "pd_date": null
