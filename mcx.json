@@ -1,17 +1,17 @@
 {
   "source": "MCX India quote feed",
   "source_url": "https://www.mcxindia.com/en/market-data/get-quote/FUTCOM/GOLD/",
-  "fetched_at": "2027-01-01T16:06:19+05:30",
+  "fetched_at": "2027-01-02T00:03:08+05:30",
   "days": {
     "GOLD": {
       "2027-01-01": {
-        "high": 124470.0,
+        "high": 124590.0,
         "low": 123951.0
       }
     },
     "SILVER": {
       "2027-01-01": {
-        "high": 150556.0,
+        "high": 150710.0,
         "low": 150051.0
       }
     }
@@ -21,43 +21,43 @@
       "symbol": "GOLD",
       "name": "Gold",
       "expiry": "05-Feb-2027",
-      "ltp": 124374.0,
-      "prev_close": 124221.0,
-      "change": 153.0,
-      "change_pct": 0.12,
+      "ltp": 124590.0,
+      "prev_close": 124485.0,
+      "change": 105.0,
+      "change_pct": 0.08,
       "unit": "per 10 g",
       "quote_unit": "10 GRMS",
       "open": 124299.0,
-      "high": 124470.0,
+      "high": 124590.0,
       "low": 123951.0,
-      "volume": 1280,
-      "open_interest": 12303,
-      "as_of": "2027-01-01T16:04:00+05:30",
+      "volume": 1442,
+      "open_interest": 12283,
+      "as_of": "2027-01-01T17:36:55.473000+05:30",
       "src": "mcx india",
-      "pdh": null,
-      "pdl": null,
-      "pd_date": null
+      "pdh": 124590.0,
+      "pdl": 123951.0,
+      "pd_date": "2027-01-01"
     },
     {
       "symbol": "SILVER",
       "name": "Silver",
       "expiry": "05-Mar-2027",
-      "ltp": 150297.0,
+      "ltp": 150614.0,
       "prev_close": 150220.0,
-      "change": 77.0,
-      "change_pct": 0.05,
+      "change": 394.0,
+      "change_pct": 0.26,
       "unit": "per 1 kg",
       "quote_unit": "1 KGS",
       "open": 150222.0,
-      "high": 150556.0,
+      "high": 150710.0,
       "low": 150051.0,
-      "volume": 870,
-      "open_interest": 17583,
-      "as_of": "2027-01-01T16:04:00+05:30",
+      "volume": 1069,
+      "open_interest": 17533,
+      "as_of": "2027-01-01T17:36:55.473000+05:30",
       "src": "mcx india",
-      "pdh": null,
-      "pdl": null,
-      "pd_date": null
+      "pdh": 150710.0,
+      "pdl": 150051.0,
+      "pd_date": "2027-01-01"
     }
   ]
 }
