@@ -336,12 +336,26 @@ def parse_dotnet_date(value):
 
 
 def expiries_for(session, symbol, instrument):
+    """The expiry dropdown for one instrument, and why it is empty when it is.
+
+    Returns (list, reason). A refused request and a page with no contracts on it
+    both used to come back as an empty list, so a 403 from MCX read as "this
+    instrument has no expiries" - an empty field where the truth was a refusal.
+    The status code travels back with the answer instead.
+    """
     url = f"{BASE}/en/market-data/get-quote/{instrument}/{symbol}/"
-    page = session.get(url, timeout=30).text
+    r = session.get(url, timeout=30)
+    code = getattr(r, "status_code", None)
+    if code is not None and code != 200:
+        return [], f"expiries refused {code}"
+    page = r.text
     block = re.search(r'id="future-expiry".*?</select>', page, re.S)
     if not block:
-        return []
-    return [e.strip() for e in re.findall(r"<option[^>]*>([^<]{4,20})</option>", block.group(0))]
+        return [], "no expiry dropdown on the page"
+    exps = [e.strip() for e in re.findall(r"<option[^>]*>([^<]{4,20})</option>", block.group(0))]
+    if not exps:
+        return [], "expiry list empty"
+    return exps, None
 
 
 def quote_for(session, symbol, expiry):
@@ -386,9 +400,9 @@ def mcx_india_quotes():
     quotes, errors = [], []
     for symbol, name, unit_label, instrument in SYMBOLS:
         try:
-            exps = expiries_for(session, symbol, instrument)
+            exps, why = expiries_for(session, symbol, instrument)
             if not exps:
-                errors.append((symbol, "no expiries listed"))
+                errors.append((symbol, why or "no expiries listed"))
                 continue
             expiry = exps[0]  # nearest expiry
             row, as_on = quote_for(session, symbol, expiry)
@@ -487,9 +501,17 @@ def main():
         except FyersDisabled as e:
             print("fyers skipped: %s" % e, file=sys.stderr)
             break
+        except Exception as e:
+            # A refusal or a bad answer is named and skipped, not left to escape
+            # as a traceback: one instrument failing must not decide the run.
+            print("fyers failed for %s: %s: %s"
+                  % (symbol, type(e).__name__, str(e)[:100]), file=sys.stderr)
+            continue
         if row:
             quotes.append(row)
             print("fyers filled %s" % symbol, file=sys.stderr)
+        else:
+            print("fyers had no contract or no price for %s" % symbol, file=sys.stderr)
 
     if not quotes:
         print("no quotes fetched, not writing output", file=sys.stderr)
